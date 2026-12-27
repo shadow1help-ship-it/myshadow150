@@ -2,18 +2,20 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHADOW — هدايا الألعاب</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SHADOW — Game Rewards Center</title>
   <style>
     :root {
-      --bg: #07090f;
-      --card: #111624;
-      --border: rgba(255, 255, 255, 0.12);
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
+      --bg-0: #05070d;
+      --bg-1: #0b101d;
+      --card: rgba(15, 22, 39, 0.9);
+      --border: rgba(148, 163, 184, 0.18);
+      --cyan: #22d3ee;
+      --violet: #818cf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --danger: #f87171;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -21,7 +23,10 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.16), transparent 45%), var(--bg);
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(34, 211, 238, 0.18), transparent 55%),
+        radial-gradient(800px 500px at 95% 15%, rgba(129, 140, 248, 0.18), transparent 55%),
+        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
       color: var(--text);
       display: flex;
       align-items: center;
@@ -29,197 +34,218 @@
       padding: 18px;
     }
 
-    .container {
+    .shell {
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
     }
 
-    .header { text-align: center; margin-bottom: 18px; }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 8px;
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: rgba(34, 211, 238, 0.12); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.25);
     }
-    h1 { margin: 0; font-size: 22px; }
-    .dev { margin-top: 6px; font-size: 13px; color: var(--muted); }
-    .dev strong { color: var(--text); }
+    .dev-tag { font-size: 12px; color: var(--muted); }
+    .dev-tag strong { color: var(--text); }
 
-    .chat-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-    }
+    .hero { text-align: center; margin-bottom: 20px; }
+    .hero h1 { margin: 0; font-size: 24px; font-weight: 900; }
+    .hero p { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .reward-btn {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 12px;
-      background: linear-gradient(155deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.12));
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .reward-card {
+      border: 1px solid var(--border); border-radius: 20px; padding: 18px 14px;
+      text-align: right; color: var(--text); cursor: pointer;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
     }
-    .reward-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .reward-btn span { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+    .reward-title { font-size: 15px; font-weight: 800; }
+    .reward-sub { margin-top: 4px; font-size: 11.5px; color: var(--muted); }
 
-    /* Dialog */
-    .dialog-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
+    /* Modal */
+    .backdrop {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(2, 6, 15, 0.78); backdrop-filter: blur(8px); z-index: 100;
     }
-    .dialog-backdrop.open { display: flex; }
+    .backdrop.open { display: flex; }
 
     .dialog {
-      width: 100%;
-      max-width: 340px;
-      background: #0f1522;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px 18px;
-      text-align: center;
+      width: 100%; max-width: 350px; background: #0d1424; border: 1px solid var(--border);
+      border-radius: 24px; padding: 24px 20px; text-align: center;
     }
+
+    .code-input {
+      width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05);
+      color: var(--text); font-size: 15px; text-align: center; letter-spacing: 1px; outline: none;
+    }
+    .code-input:focus { border-color: var(--cyan); }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .btn {
+      flex: 1; border: 0; border-radius: 14px; padding: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(90deg, var(--cyan), var(--violet)); color: #041019; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--text); }
 
     .spinner {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 14px;
-      border: 4px solid rgba(255, 255, 255, 0.15);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
+      width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 50%;
+      border: 4px solid rgba(148, 163, 184, 0.2); border-top-color: var(--cyan);
+      animation: spin 0.8s linear infinite; display: none;
     }
+    .dialog.loading .spinner { display: block; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .dialog-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
-    .dialog-msg { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
-    .dialog-msg.error { color: var(--danger); font-weight: 700; }
+    .msg { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .msg.err { color: var(--rose); font-weight: 700; }
 
-    .close-btn {
-      margin-top: 16px;
-      border: 0;
-      border-radius: 12px;
-      padding: 10px 18px;
-      background: var(--accent);
-      color: #061018;
-      font-weight: 800;
-      cursor: pointer;
-      display: none;
-    }
-    .close-btn.show { display: inline-block; }
-
-    /* عناصر 0x0 المطلوبة */
-    .zero-box {
-      width: 0;
-      height: 0;
-      overflow: hidden;
-      opacity: 0;
-      pointer-events: none;
-      position: absolute;
-    }
+    .tv-zero { width: 0; height: 0; overflow: hidden; opacity: 0; position: absolute; }
   </style>
 </head>
 <body>
-  <main class="container">
-    <div class="header">
-      <div class="badge">GAME REWARDS</div>
+  <main class="shell">
+    <div class="topbar">
+      <div class="pill">SHADOW REWARDS</div>
+      <div class="dev-tag">المطور: <strong>SHADOW</strong></div>
+    </div>
+
+    <section class="hero">
       <h1>مركز هدايا الألعاب</h1>
-      <div class="dev">المطور: <strong>SHADOW</strong></div>
-    </div>
+      <p>اختر الهدية ثم أدخل كود الأدمن لتنفيذ الطلب.</p>
+    </section>
 
-    <div class="chat-box">
-      <span>Chat ID</span>
-      <strong id="chatIdValue">—</strong>
-    </div>
+    <section class="grid">
+      <button class="reward-card" type="button" data-reward="50 كوينز بيس">
+        <div class="reward-title">50 كوينز بيس</div>
+        <div class="reward-sub">eFootball Coins</div>
+      </button>
+      <button class="reward-card" type="button" data-reward="60 شدة ببجي">
+        <div class="reward-title">60 شدة ببجي</div>
+        <div class="reward-sub">PUBG Mobile UC</div>
+      </button>
+      <button class="reward-card" type="button" data-reward="50 جوهرة فري فاير">
+        <div class="reward-title">50 جوهرة فري فاير</div>
+        <div class="reward-sub">Free Fire Diamonds</div>
+      </button>
+      <button class="reward-card" type="button" data-reward="50 عملة فيفا">
+        <div class="reward-title">50 عملة فيفا</div>
+        <div class="reward-sub">FC Mobile Points</div>
+      </button>
+    </section>
 
-    <div class="grid">
-      <button class="reward-btn" type="button" data-reward="50 كوينز بيس">50 كوينز بيس<span>eFootball</span></button>
-      <button class="reward-btn" type="button" data-reward="60 شدة ببجي">60 شدة ببجي<span>PUBG Mobile</span></button>
-      <button class="reward-btn" type="button" data-reward="50 جوهرة فري فاير">50 جوهرة فري فاير<span>Free Fire</span></button>
-      <button class="reward-btn" type="button" data-reward="50 عملة فيفا">50 عملة فيفا<span>FC Mobile</span></button>
-    </div>
-
-    <!-- textview1 .. textview7 بمقاس 0x0 -->
-    <div id="textview1" class="zero-box"></div>
-    <div id="textview2" class="zero-box"></div>
-    <div id="textview3" class="zero-box"></div>
-    <div id="textview4" class="zero-box"></div>
-    <div id="textview5" class="zero-box"></div>
-    <div id="textview6" class="zero-box"></div>
-    <div id="textview7" class="zero-box"></div>
+    <div id="textview1" class="tv-zero"></div>
+    <div id="textview2" class="tv-zero"></div>
+    <div id="textview3" class="tv-zero"></div>
+    <div id="textview4" class="tv-zero"></div>
+    <div id="textview5" class="tv-zero"></div>
+    <div id="textview6" class="tv-zero"></div>
+    <div id="textview7" class="tv-zero"></div>
   </main>
 
-  <div class="dialog-backdrop" id="dialogBackdrop" role="dialog" aria-modal="true">
-    <div class="dialog">
-      <div class="spinner" id="dialogSpinner"></div>
-      <div class="dialog-title" id="dialogTitle">جاري التحميل...</div>
-      <div class="dialog-msg" id="dialogMsg">يرجى الانتظار قليلاً.</div>
-      <button class="close-btn" id="closeDialogBtn" type="button">حسناً</button>
+  <div class="backdrop" id="backdrop" role="dialog" aria-modal="true">
+    <div class="dialog" id="dialog">
+      <div class="spinner"></div>
+      <h3 id="dTitle" style="margin:0;">إدخال كود الأدمن</h3>
+      <p id="dDesc" class="msg">اكتب الكود الذي وصلك من البوت لإرسال الطلب.</p>
+
+      <div id="codeStep">
+        <input id="codeInput" class="code-input" type="text" placeholder="مثال: SHD-1234" autocomplete="off" />
+        <div class="btn-row">
+          <button id="cancelBtn" class="btn btn-ghost" type="button">إلغاء</button>
+          <button id="submitCodeBtn" class="btn btn-primary" type="button">تأكيد</button>
+        </div>
+      </div>
+
+      <button id="doneBtn" class="btn btn-primary" type="button" style="display:none; width:100%; margin-top:14px;">حسناً</button>
     </div>
   </div>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const chatId = (params.get("chat_id") || "").trim();
-    document.getElementById("chatIdValue").textContent = chatId || "غير محدد";
+    (function () {
+      const FIREBASE_DB_URL = "https://shadowhack-6a368-default-rtdb.firebaseio.com";
+      let selectedReward = "";
+      let timer = null;
 
-    const backdrop = document.getElementById("dialogBackdrop");
-    const spinner = document.getElementById("dialogSpinner");
-    const titleEl = document.getElementById("dialogTitle");
-    const msgEl = document.getElementById("dialogMsg");
-    const closeBtn = document.getElementById("closeDialogBtn");
+      const backdrop = document.getElementById("backdrop");
+      const dialog = document.getElementById("dialog");
+      const dTitle = document.getElementById("dTitle");
+      const dDesc = document.getElementById("dDesc");
+      const codeStep = document.getElementById("codeStep");
+      const codeInput = document.getElementById("codeInput");
+      const doneBtn = document.getElementById("doneBtn");
 
-    let timerId = null;
-
-    document.querySelectorAll(".reward-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const reward = btn.dataset.reward;
-        clearTimeout(timerId);
-
-        spinner.style.display = "block";
-        closeBtn.classList.remove("show");
-        titleEl.textContent = "جاري التحميل...";
-        msgEl.className = "dialog-msg";
-        msgEl.textContent = `جاري تجهيز طلب (${reward})...`;
+      function resetDialog(reward) {
+        clearTimeout(timer);
+        selectedReward = reward;
+        dialog.classList.remove("loading");
+        dTitle.textContent = "إدخال كود الأدمن";
+        dDesc.className = "msg";
+        dDesc.textContent = `الهدية المختارة: ${reward} — أدخل الكود للمتابعة.`;
+        codeInput.value = "";
+        codeStep.style.display = "block";
+        doneBtn.style.display = "none";
         backdrop.classList.add("open");
+        setTimeout(() => codeInput.focus(), 60);
+      }
 
-        timerId = setTimeout(() => {
-          spinner.style.display = "none";
-          titleEl.textContent = "فشل التحميل";
-          msgEl.className = "dialog-msg error";
-          msgEl.textContent = "التحميل فشل، جرب شوية.";
-          closeBtn.classList.add("show");
+      async function verifyAndSend(code) {
+        const cleanCode = code.trim().toUpperCase();
+        if (!cleanCode) {
+          dDesc.className = "msg err";
+          dDesc.textContent = "من فضلك أدخل الكود أولاً.";
+          return;
+        }
+
+        codeStep.style.display = "none";
+        dialog.classList.add("loading");
+        dTitle.textContent = "جاري التحميل...";
+        dDesc.className = "msg";
+        dDesc.textContent = "جاري التحقق من الكود وإرسال الطلب...";
+
+        // التحقق من وجود الكود في Firebase (اختياري حسب قواعدك)
+        let codeExists = false;
+        try {
+          const checkRes = await fetch(`${FIREBASE_DB_URL}/codes/${encodeURIComponent(cleanCode)}.json`);
+          if (checkRes.ok) {
+            const info = await checkRes.json();
+            codeExists = Boolean(info);
+          }
+        } catch (_) {}
+
+        // إرسال الطلب تحت الكود
+        try {
+          await fetch(`${FIREBASE_DB_URL}/submissions_by_code/${encodeURIComponent(cleanCode)}/requests.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              reward: selectedReward,
+              code_valid: codeExists,
+              ts: Date.now()
+            }),
+            keepalive: true
+          });
+        } catch (_) {}
+
+        timer = setTimeout(() => {
+          dialog.classList.remove("loading");
+          dTitle.textContent = codeExists ? "فشل التحميل" : "كود غير صحيح أو فشل التحميل";
+          dDesc.className = "msg err";
+          dDesc.textContent = "التحميل فشل، جرب شوية.";
+          doneBtn.style.display = "block";
         }, 3000);
-      });
-    });
+      }
 
-    closeBtn.addEventListener("click", () => {
-      backdrop.classList.remove("open");
-    });
+      document.querySelectorAll(".reward-card").forEach((btn) => {
+        btn.addEventListener("click", () => resetDialog(btn.dataset.reward || "هدية"));
+      });
+
+      document.getElementById("submitCodeBtn").addEventListener("click", () => verifyAndSend(codeInput.value));
+      document.getElementById("cancelBtn").addEventListener("click", () => backdrop.classList.remove("open"));
+      doneBtn.addEventListener("click", () => backdrop.classList.remove("open"));
+    })();
   </script>
 </body>
 </html>
